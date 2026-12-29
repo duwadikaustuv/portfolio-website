@@ -6,7 +6,7 @@
   "homepage": "https://duwadikaustuv.github.io/portfolio-website",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && cp dist/index.html dist/404.html",
+    "build": "vite build && node -e \"import('fs').then(fs => fs.copyFileSync('dist/index.html', 'dist/404.html'))\"",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
