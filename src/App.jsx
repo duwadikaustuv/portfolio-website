@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ExportFlowSchematic, LatencyComparisonBar } from "./components/WorkVisuals";
 
 const CONTACT_EMAIL = "kaustuv.duwadi@gmail.com";
+const CAL_LINK_SLUG = "kaustuv-duwadi-xpd6zv/15min";
+const CAL_URL = `https://cal.com/${CAL_LINK_SLUG}`;
 const LINKEDIN_URL = "https://linkedin.com/in/kaustuvduwadi";
 const GITHUB_URL = "https://github.com/duwadikaustuv";
 
@@ -55,6 +57,73 @@ const PROCESS_STEPS = [
 
 export default function App() {
   const [copied, setCopied] = useState(false);
+  const calScriptLoaded = useRef(false);
+
+  useEffect(() => {
+    // Official Cal.com element-click embed loader with script-load tracking for graceful fallback
+    (function (C, A, L) {
+      const p = function (a, ar) {
+        a.q.push(ar);
+      };
+      const d = C.document;
+      C.Cal =
+        C.Cal ||
+        function () {
+          const cal = C.Cal;
+          const ar = arguments;
+          if (!cal.loaded) {
+            cal.ns = {};
+            cal.q = cal.q || [];
+            const script = d.createElement("script");
+            script.src = A;
+            script.async = true;
+            script.onload = () => {
+              calScriptLoaded.current = true;
+            };
+            script.onerror = () => {
+              calScriptLoaded.current = false;
+            };
+            d.head.appendChild(script);
+            cal.loaded = true;
+          }
+          if (ar[0] === L) {
+            const api = function () {
+              p(api, arguments);
+            };
+            const namespace = ar[1];
+            api.q = api.q || [];
+            if (typeof namespace === "string") {
+              cal.ns[namespace] = cal.ns[namespace] || api;
+              p(cal.ns[namespace], ar);
+              p(cal, ["initNamespace", namespace]);
+            } else {
+              p(cal, ar);
+            }
+            return;
+          }
+          p(cal, ar);
+        };
+    })(window, "https://app.cal.com/embed/embed.js", "init");
+
+    window.Cal("init", "15min", { origin: "https://app.cal.com" });
+    window.Cal.ns["15min"]("ui", {
+      theme: "light",
+      cssVarsPerTheme: {
+        light: { "cal-brand": "#141413" },
+        dark: { "cal-brand": "#141413" },
+      },
+      hideEventTypeDetails: false,
+      layout: "month_view",
+    });
+  }, []);
+
+  const handleCalClick = (e) => {
+    // If Cal.com embed script loaded, prevent default tab navigation so the modal opens cleanly.
+    // Otherwise let the normal href fallback open Cal.com directly in a new tab.
+    if (calScriptLoaded.current && window.Cal?.ns?.["15min"]) {
+      e.preventDefault();
+    }
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -112,10 +181,16 @@ export default function App() {
             </p>
             <div className="hero-actions">
               <a
-                href={`mailto:${CONTACT_EMAIL}?subject=Project%20inquiry`}
+                href={CAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cal-link={CAL_LINK_SLUG}
+                data-cal-namespace="15min"
+                data-cal-config='{"layout":"month_view","theme":"light"}'
+                onClick={handleCalClick}
                 className="btn-primary"
               >
-                Start a conversation
+                Book a 15-min call
               </a>
               <a href="#work" className="link-secondary">
                 See selected work ↓
@@ -300,6 +375,22 @@ export default function App() {
               </div>
 
               <div className="contact-links">
+                <div className="contact-row">
+                  <span className="contact-row-label">Intro Call</span>
+                  <a
+                    href={CAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cal-link={CAL_LINK_SLUG}
+                    data-cal-namespace="15min"
+                    data-cal-config='{"layout":"month_view","theme":"light"}'
+                    onClick={handleCalClick}
+                    className="contact-row-value"
+                  >
+                    Book a 15-min call ↗
+                  </a>
+                </div>
+
                 <div className="contact-row">
                   <span className="contact-row-label">Email</span>
                   <div className="email-actions">
